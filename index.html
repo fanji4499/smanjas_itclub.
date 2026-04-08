@@ -1,0 +1,1329 @@
+l<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Club SMAN 1 Jasinga</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- SCRIPT SPLINE VIEWER (Untuk Robot 3D) -->
+<script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.96/build/spline-viewer.js"></script>
+
+<style>
+:root{
+--bg-deep:#000a18;--bg-mid:#001233;--blue-dark:#002855;--blue-mid:#005f99;--blue-light:#00a8e8;--blue-bright:#00d4ff;--cyan:#18ffff;--white:#e8f4ff;--card-bg:rgba(0,40,85,0.45);--card-border:rgba(0,168,232,0.25);--glass:rgba(0,20,60,0.6);--neon:0 0 7px #00d4ff,0 0 10px #00d4ff,0 0 21px #00d4ff,0 0 42px #0077ff,0 0 82px #0077ff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg-deep);color:var(--white);overflow-x:hidden;min-height:100vh;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg-deep);}
+::-webkit-scrollbar-thumb{background:var(--blue-mid);border-radius:3px;}
+#networkCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(0,10,24,0.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,168,232,0.15);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;transition:all .3s;}
+nav.scrolled{background:rgba(0,10,24,0.95);box-shadow:0 4px 30px rgba(0,100,200,0.15);}
+
+/* NAV LOGO UPDATE */
+.nav-logo{display:flex;align-items:center;gap:12px;font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;color:var(--blue-bright);letter-spacing:2px;white-space:nowrap;}
+.nav-logo-img{height:48px;width:auto;object-fit:contain;border-radius:8px;border:1px solid rgba(0,212,255,0.2);box-shadow:0 0 10px rgba(0,212,255,0.3);background:rgba(0,10,24,0.5);padding:2px;}
+
+.nav-links{display:flex;gap:.5rem;}
+.nav-links a{color:var(--white);text-decoration:none;font-family:'Space Grotesk',sans-serif;font-size:.9rem;font-weight:500;padding:.5rem 1rem;border-radius:8px;transition:all .3s;position:relative;}
+.nav-links a:hover,.nav-links a.active{color:var(--blue-bright);background:rgba(0,168,232,0.1);}
+.nav-links a.active::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:20px;height:2px;background:var(--blue-bright);border-radius:2px;box-shadow:0 0 8px var(--blue-bright);}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:5px;}
+.hamburger span{width:24px;height:2px;background:var(--blue-bright);transition:all .3s;border-radius:2px;}
+main{position:relative;z-index:1;padding-top:64px;min-height:100vh;}
+.page{display:none;animation:fadeUp .5s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* HERO */
+.hero{min-height:calc(100vh - 64px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;position:relative;}
+.hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.8rem,5vw,3.5rem);font-weight:900;line-height:1.2;margin-bottom:.5rem;min-height:2.4em;}
+.hero-title .line1{color:var(--cyan);text-shadow:var(--neon);display:block;}
+.hero-title .line2{color:var(--white);display:block;font-size:.55em;letter-spacing:8px;text-shadow:0 0 10px rgba(255,255,255,0.3);}
+.cursor-blink{display:inline-block;width:3px;height:1em;background:var(--cyan);margin-left:4px;vertical-align:middle;animation:blink .7s infinite;}
+@keyframes blink{0%,50%{opacity:1;}51%,100%{opacity:0;}}
+.hero-sub{font-size:1.1rem;color:rgba(232,244,255,0.6);margin-top:1rem;max-width:500px;opacity:0;animation:fadeUp .8s ease 2.5s forwards;}
+
+/* ROBOT 3D STYLE */
+#hero-robot-container {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 1rem 0;
+    z-index: 2; 
+}
+
+spline-viewer {
+    width: 350px;
+    height: 350px;
+    max-width: 90vw;
+    max-height: 50vh;
+    border-radius: 20px;
+    border: none; 
+    background: transparent; 
+}
+
+/* WELCOME BADGE (UPDATED: Right Position, "WELCOME" Only, Entry Animation) */
+.welcome-badge {
+    position: absolute;
+    /* Posisi di samping KANAN robot */
+    top: 35%; 
+    right: calc(50% - 280px); 
+    left: auto;
+    
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0, 40, 85, 0.6);
+    backdrop-filter: blur(8px);
+    padding: 8px 20px;
+    border-radius: 50px;
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    box-shadow: 0 0 15px rgba(0, 168, 232, 0.2);
+    z-index: 10;
+    max-width: 250px;
+    
+    /* Animasi masuk (Muncul setelah 2.8 detik) */
+    opacity: 0; 
+    animation: slideInRight 0.8s cubic-bezier(0.23, 1, 0.32, 1) 2.8s forwards;
+}
+
+/* Panah yang menghubungkan ke robot (Desktop - Menunjuk ke Kiri) */
+.welcome-badge::after {
+    content: '';
+    position: absolute;
+    left: -10px; /* Di sebelah kiri badge */
+    right: auto;
+    top: 50%;
+    margin-top: -8px;
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 12px solid rgba(0, 40, 85, 0.6); /* Warna sesuai background badge */
+    border-left: none;
+    filter: drop-shadow(-2px 0 2px rgba(0,0,0,0.3));
+}
+
+.welcome-badge img {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+}
+
+.welcome-text-content {
+    text-align: left;
+    flex: 1;
+}
+
+.welcome-text-content h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem; /* Font size diperbesar sedikit agar jelas */
+    color: var(--blue-bright);
+    margin: 0;
+    line-height: 1.2;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 800;
+    animation: glowText 2s ease-in-out infinite alternate;
+}
+
+/* Animasi Masuk dari Kanan */
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* Animasi Float setelah masuk (Opsional, agar tetap hidup) */
+.welcome-badge:hover {
+    animation: floatBadge 3s ease-in-out infinite;
+}
+
+@keyframes floatBadge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+/* Animasi untuk Teks */
+@keyframes glowText {
+    from {
+        text-shadow: 0 0 5px var(--blue-light), 0 0 10px var(--blue-mid);
+        color: var(--white);
+    }
+    to {
+        text-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan), 0 0 30px var(--blue-bright);
+        color: #e0ffff;
+    }
+}
+
+.scroll-indicator{position:absolute;bottom:2rem;animation:bounce 2s infinite;opacity:0;animation:fadeUp .5s ease 3s forwards, bounce 2s infinite 3s;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(10px);}}
+.scroll-indicator i{color:var(--blue-light);font-size:1.5rem;}
+
+/* SECTION STYLING */
+.section{padding:4rem 2rem;max-width:1200px;margin:0 auto;}
+.section-title{font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:700;color:var(--blue-bright);margin-bottom:2rem;text-align:center;position:relative;}
+.section-title::after{content:'';display:block;width:60px;height:3px;background:linear-gradient(90deg,var(--blue-light),var(--cyan));margin:1rem auto 0;border-radius:2px;box-shadow:0 0 10px var(--blue-light);}
+.glass-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:2rem;backdrop-filter:blur(10px);transition:all .3s;}
+.glass-card:hover{border-color:rgba(0,168,232,0.5);box-shadow:0 8px 40px rgba(0,100,200,0.15);transform:translateY(-2px);}
+.visi-misi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-top:1.5rem;}
+.article-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;margin-top:1.5rem;}
+.article-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;overflow:hidden;backdrop-filter:blur(10px);transition:all .3s;cursor:pointer;}
+.article-card:hover{transform:translateY(-4px);border-color:rgba(0,168,232,0.5);box-shadow:0 12px 40px rgba(0,100,200,0.2);}
+.article-card img{width:100%;height:200px;object-fit:cover;}
+.article-card .content{padding:1.2rem;}
+.article-card .tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.75rem;font-weight:600;background:rgba(0,168,232,0.15);color:var(--blue-bright);margin-bottom:.5rem;}
+.article-card h3{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:600;margin-bottom:.5rem;}
+.article-card p{font-size:.9rem;color:rgba(232,244,255,0.6);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* ACTIVITY */
+.activity-filter{display:flex;gap:.5rem;justify-content:center;margin-bottom:2rem;flex-wrap:wrap;}
+.filter-btn{padding:.4rem 1.2rem;border:1px solid var(--card-border);background:transparent;color:var(--white);border-radius:20px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.9rem;transition:all .3s;}
+.filter-btn.active,.filter-btn:hover{background:rgba(0,168,232,0.2);border-color:var(--blue-light);color:var(--blue-bright);}
+.activity-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:1.5rem;}
+.photo-card{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/10;cursor:pointer;}
+.photo-card img{width:100%;height:100%;object-fit:cover;transition:transform .5s;}
+.photo-card:hover img{transform:scale(1.08);}
+.photo-card .overlay{position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,10,24,0.9));display:flex;align-items:flex-end;padding:1rem;opacity:0;transition:opacity .3s;}
+.photo-card:hover .overlay{opacity:1;}
+.photo-card .overlay p{font-size:.85rem;color:var(--white);}
+
+/* MEMBER SLIDER */
+.member-section{padding:2rem 0;position:relative;overflow:hidden;}
+.slider-container{width:100%;max-width:800px;margin:0 auto;position:relative;height:440px;perspective:1000px;}
+.member-card-slide{position:absolute;top:50%;left:50%;width:90%;max-width:720px;aspect-ratio:16/9;transform:translate(-50%,-50%) scale(var(--s,1)) translateX(var(--tx,0px));transition:transform .6s cubic-bezier(.23,1,.32,1),opacity .6s ease;opacity:var(--o,1);pointer-events:var(--pe,auto);z-index:var(--z,2);will-change:transform,opacity;}
+.ktp-card{width:100%;height:100%;background:linear-gradient(135deg,rgba(0,40,85,0.7),rgba(0,20,60,0.9));border:1px solid rgba(0,168,232,0.3);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:180px 1fr;position:relative;box-shadow:0 0 30px rgba(0,100,200,0.1);}
+.ktp-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,168,232,0.05),transparent 50%);pointer-events:none;}
+.ktp-header{position:absolute;top:0;left:0;right:0;padding:.4rem .8rem;background:linear-gradient(90deg,rgba(0,168,232,0.15),transparent);font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--blue-bright);letter-spacing:2px;z-index:2;}
+.ktp-photo{grid-column:1;grid-row:1;padding:2rem .8rem .8rem;display:flex;align-items:center;justify-content:center;}
+.ktp-photo img{width:130px;height:170px;object-fit:cover;border-radius:6px;border:2px solid rgba(0,168,232,0.3);box-shadow:0 0 15px rgba(0,100,200,0.2);}
+.ktp-info{grid-column:2;grid-row:1;padding:1.8rem 1.2rem .6rem;display:flex;flex-direction:column;justify-content:center;gap:.25rem;}
+.ktp-field{display:flex;gap:.5rem;font-size:.8rem;line-height:1.4;}
+.ktp-field .label{color:rgba(0,168,232,0.7);min-width:60px;font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:1px;}
+.ktp-field .value{color:var(--white);font-weight:500;}
+.ktp-field .value.name-val{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:var(--cyan);}
+.ktp-socials{position:absolute;bottom:0;left:0;right:0;padding:.5rem .8rem;background:rgba(0,10,24,0.6);display:flex;gap:.6rem;flex-wrap:wrap;border-top:1px solid rgba(0,168,232,0.1);}
+.ktp-socials a{color:rgba(232,244,255,0.5);font-size:.8rem;transition:color .3s;text-decoration:none;}
+.ktp-socials a:hover{color:var(--blue-bright);}
+.slider-nav{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:1.5rem;}
+.slider-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--card-border);background:var(--glass);color:var(--blue-bright);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;font-size:.9rem;}
+.slider-btn:hover{background:rgba(0,168,232,0.2);border-color:var(--blue-light);box-shadow:0 0 15px rgba(0,168,232,0.3);}
+.dots-container{display:flex;gap:4px;overflow:hidden;width:300px;justify-content:center;position:relative;}
+.dots-track{display:flex;gap:4px;transition:transform .4s cubic-bezier(.23,1,.32,1);}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(0,168,232,0.2);cursor:pointer;transition:all .3s;flex-shrink:0;}
+.dot.active{background:var(--blue-bright);box-shadow:0 0 8px var(--blue-bright);width:24px;border-radius:4px;}
+.dot-glow{position:absolute;width:24px;height:8px;border-radius:4px;background:rgba(0,212,255,0.3);filter:blur(4px);transition:all .4s cubic-bezier(.23,1,.32,1);pointer-events:none;top:50%;transform:translateY(-50%);}
+.member-counter{text-align:center;margin-top:.8rem;font-family:'Orbitron',sans-serif;font-size:.8rem;color:rgba(0,168,232,0.5);}
+
+/* CONTACT */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1.5rem;}
+.contact-form{display:flex;flex-direction:column;gap:1rem;}
+.contact-form input,.contact-form textarea{background:var(--card-bg);border:1px solid var(--card-border);border-radius:10px;padding:.8rem 1rem;color:var(--white);font-family:'Rajdhani',sans-serif;font-size:1rem;outline:none;transition:border-color .3s;}
+.contact-form input:focus,.contact-form textarea:focus{border-color:var(--blue-light);}
+.contact-form textarea{min-height:120px;resize:vertical;}
+.btn-primary{padding:.7rem 2rem;background:linear-gradient(135deg,var(--blue-mid),var(--blue-light));color:#fff;border:none;border-radius:10px;font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all .3s;letter-spacing:1px;}
+.btn-primary:hover{box-shadow:0 0 25px rgba(0,168,232,0.4);transform:translateY(-2px);}
+.contact-info-list{display:flex;flex-direction:column;gap:1.2rem;}
+.contact-info-item{display:flex;align-items:center;gap:1rem;}
+.contact-info-item i{width:40px;height:40px;border-radius:10px;background:rgba(0,168,232,0.1);display:flex;align-items:center;justify-content:center;color:var(--blue-bright);font-size:1rem;}
+.contact-info-item div span{display:block;font-size:.75rem;color:rgba(232,244,255,0.5);}
+.contact-info-item div p{font-weight:600;font-size:.95rem;}
+
+/* FOOTER */
+footer{position:relative;z-index:1;text-align:center;padding:2rem;border-top:1px solid rgba(0,168,232,0.1);color:rgba(232,244,255,0.4);font-size:.85rem;}
+.admin-trigger{color:rgba(0,168,232,0.15);cursor:pointer;font-size:.7rem;transition:color .3s;margin-top:.5rem;}
+.admin-trigger:hover{color:rgba(0,168,232,0.4);}
+
+/* ADMIN MODAL */
+.admin-overlay{position:fixed;inset:0;background:rgba(0,5,15,0.9);z-index:2000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(10px);}
+.admin-overlay.show{display:flex;}
+.admin-login{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:2.5rem;width:90%;max-width:380px;text-align:center;}
+.admin-login h2{font-family:'Orbitron',sans-serif;font-size:1.2rem;color:var(--blue-bright);margin-bottom:1.5rem;}
+.admin-login input{width:100%;background:rgba(0,20,60,0.6);border:1px solid var(--card-border);border-radius:10px;padding:.7rem 1rem;color:var(--white);font-family:'Rajdhani',sans-serif;font-size:1rem;outline:none;margin-bottom:1rem;}
+.admin-login input:focus{border-color:var(--blue-light);}
+.admin-panel{display:none;width:95%;max-width:1100px;max-height:90vh;overflow-y:auto;background:var(--bg-mid);border:1px solid var(--card-border);border-radius:16px;padding:1.5rem;}
+.admin-panel.show{display:block;}
+.admin-tabs{display:flex;gap:.3rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+.admin-tab{padding:.5rem 1rem;border:1px solid var(--card-border);background:transparent;color:var(--white);border-radius:8px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.85rem;transition:all .3s;}
+.admin-tab.active{background:rgba(0,168,232,0.15);border-color:var(--blue-light);color:var(--blue-bright);}
+.admin-tab-content{display:none;}
+.admin-tab-content.active{display:block;}
+.admin-list{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.5rem;}
+.admin-list-item{display:flex;align-items:center;justify-content:space-between;background:var(--card-bg);border:1px solid var(--card-border);border-radius:10px;padding:.8rem 1rem;gap:1rem;}
+.admin-list-item .info{flex:1;min-width:0;}
+.admin-list-item .info h4{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.admin-list-item .info p{font-size:.75rem;color:rgba(232,244,255,0.5);}
+.admin-list-item .actions{display:flex;gap:.3rem;flex-shrink:0;}
+.admin-btn{padding:.3rem .6rem;border:1px solid var(--card-border);background:transparent;color:var(--white);border-radius:6px;cursor:pointer;font-size:.75rem;transition:all .3s;}
+.admin-btn:hover{border-color:var(--blue-light);color:var(--blue-bright);}
+.admin-btn.danger:hover{border-color:#ff4444;color:#ff4444;}
+.admin-form{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:1.5rem;display:none;}
+.admin-form.show{display:block;}
+.admin-form h3{font-size:1rem;color:var(--blue-bright);margin-bottom:1rem;}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-size:.8rem;color:rgba(232,244,255,0.6);margin-bottom:.3rem;}
+.form-group input,.form-group textarea,.form-group select{width:100%;background:rgba(0,20,60,0.6);border:1px solid var(--card-border);border-radius:8px;padding:.6rem .8rem;color:var(--white);font-family:'Rajdhani',sans-serif;font-size:.9rem;outline:none;}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--blue-light);}
+.form-group textarea{min-height:80px;resize:vertical;}
+.form-actions{display:flex;gap:.5rem;margin-top:1rem;}
+.admin-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--white);font-size:1.2rem;cursor:pointer;opacity:.5;transition:opacity .3s;}
+.admin-close:hover{opacity:1;}
+.admin-panel-wrap{position:relative;}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:3000;background:var(--blue-dark);border:1px solid var(--blue-mid);color:var(--white);padding:.8rem 1.5rem;border-radius:10px;font-size:.9rem;transform:translateY(100px);opacity:0;transition:all .4s;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* MODAL IMAGE */
+.img-modal{position:fixed;inset:0;background:rgba(0,5,15,0.95);z-index:2500;display:none;align-items:center;justify-content:center;cursor:pointer;}
+.img-modal.show{display:flex;}
+.img-modal img{max-width:90%;max-height:90%;border-radius:12px;box-shadow:0 0 60px rgba(0,100,200,0.3);}
+
+/* MUSIC CONTROL */
+.music-control {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 999;
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 40, 85, 0.6);
+    backdrop-filter: blur(5px);
+    border: 1px solid var(--blue-bright);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--blue-bright);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+    transition: all 0.3s;
+}
+.music-control:hover {
+    background: rgba(0, 168, 232, 0.2);
+    transform: scale(1.1);
+}
+.music-bars {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 15px;
+}
+.bar {
+    width: 3px;
+    background: var(--cyan);
+    animation: equalizer 1s infinite;
+}
+.bar:nth-child(2) { animation-delay: 0.2s; }
+.bar:nth-child(3) { animation-delay: 0.4s; }
+
+.music-control.paused .bar {
+    animation: none;
+    height: 3px;
+}
+
+@keyframes equalizer {
+    0%, 100% { height: 3px; }
+    50% { height: 15px; }
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+.nav-links{position:fixed;top:64px;left:0;right:0;background:rgba(0,10,24,0.95);backdrop-filter:blur(20px);flex-direction:column;padding:1rem;gap:0;display:none;border-bottom:1px solid rgba(0,168,232,0.1);}
+.nav-links.open{display:flex;}
+.nav-links a{padding:.8rem 1rem;}
+.hamburger{display:flex;}
+.ktp-card{grid-template-columns:140px 1fr;}
+.ktp-photo img{width:100px;height:130px;}
+.ktp-field .label{min-width:45px;font-size:.6rem;}
+.ktp-field .value{font-size:.7rem;}
+.ktp-field .value.name-val{font-size:.85rem;}
+.ktp-socials{padding:.4rem .6rem;gap:.4rem;}
+.ktp-socials a{font-size:.7rem;}
+.slider-container{height:350px;}
+.contact-grid{grid-template-columns:1fr;}
+.section{padding:2rem 1rem;}
+.nav-logo-img{height:40px;}
+spline-viewer {
+    width: 250px;
+    height: 250px;
+}
+
+/* Badge Responsive: Posisi atas tengah di HP, Panah menunjuk ke bawah */
+.welcome-badge {
+    top: -20px;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: max-content;
+    max-width: 90%;
+    transform: none;
+    animation: fadeUp .8s ease 2.8s forwards; /* Animasi sederhana di HP */
+}
+
+/* Ubah panah agar menunjuk ke bawah di HP */
+.welcome-badge::after {
+    right: auto;
+    left: 50%;
+    top: 100%;
+    margin-top: 0;
+    margin-left: -8px;
+    border-top: 10px solid rgba(0, 40, 85, 0.6);
+    border-bottom: none;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-right: none;
+}
+
+.welcome-text-content h3 {
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+}
+}
+
+@media(max-width:480px){
+.ktp-card{grid-template-columns:120px 1fr;gap:0;}
+.ktp-photo{padding:1.5rem .5rem .5rem;}
+.ktp-photo img{width:85px;height:110px;}
+.ktp-info{padding:1.5rem .8rem .4rem;}
+.slider-container{height:300px;}
+.nav-logo{font-size:0.85rem;}
+.nav-logo-img{height:36px;}
+spline-viewer {
+    width: 200px;
+    height: 200px;
+}
+.welcome-badge {
+    padding: 6px 10px;
+    flex-direction: row; 
+    justify-content: center;
+    top: -10px;
+}
+.welcome-badge img {
+    margin-bottom: 0;
+    width: 30px;
+    height: 30px;
+}
+.welcome-text-content h3 {
+    font-size: 0.6rem;
+    letter-spacing: 0.3px;
+}
+}
+
+/* HISTORY SECTION */
+.history-text{font-size:1rem;line-height:1.8;color:rgba(232,244,255,0.75);text-align:justify;}
+.history-text strong{color:var(--blue-bright);}
+
+/* ANIMATIONS */
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+@keyframes glow-pulse{0%,100%{text-shadow:var(--neon);filter:brightness(1);}50%{text-shadow:0 0 10px #00d4ff,0 0 20px #00d4ff,0 0 40px #0077ff,0 0 80px #0077ff;filter:brightness(1.2);}}
+.neon-glow{animation:glow-pulse 3s ease-in-out infinite;}
+</style>
+</head>
+<body>
+<canvas id="networkCanvas"></canvas>
+
+<nav id="navbar">
+<div class="nav-logo">
+<img src="https://z-cdn-media.chatglm.cn/files/db68624e-de6f-47d0-91c3-3acaf55fa50b.jpg?auth_key=1875059792-928714a8ebd94be792af0a49e4a92898-0-b071c8d0577a1a57e3e8587631be56b1" alt="Logo IT Club" class="nav-logo-img" onerror="this.src='https://cdn-icons-png.flaticon.com/512/921/921490.png'">
+IT CLUB
+</div>
+<div class="nav-links" id="navLinks">
+<a href="#" class="active" data-page="home"><i class="fas fa-home"></i> Home</a>
+<a href="#" data-page="activity"><i class="fas fa-bolt"></i> Activity</a>
+<a href="#" data-page="member"><i class="fas fa-users"></i> Member</a>
+<a href="#" data-page="contact"><i class="fas fa-envelope"></i> Contact</a>
+</div>
+<div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<main id="mainContent">
+<!-- HOME PAGE -->
+<section id="page-home" class="page active">
+<div class="hero">
+<div class="hero-title">
+<span class="line1" id="typingLine1"></span><span class="cursor-blink" id="cursor1"></span>
+<span class="line2" id="typingLine2"></span>
+</div>
+
+<!-- ROBOT 3D CONTAINER -->
+<div id="hero-robot-container">
+    <!-- WELCOME BADGE (Posisi Kanan, Teks Welcome, Animasi Masuk) -->
+    <div class="welcome-badge">
+        <img src="https://z-cdn-media.chatglm.cn/files/db68624e-de6f-47d0-91c3-3acaf55fa50b.jpg?auth_key=1875059792-928714a8ebd94be792af0a49e4a92898-0-b071c8d0577a1a57e3e8587631be56b1" alt="Logo IT Club">
+        <div class="welcome-text-content">
+            <h3>WELCOME</h3>
+        </div>
+    </div>
+
+    <!-- URL Robot dari Spline -->
+    <spline-viewer url="https://prod.spline.design/BoWg-dch2T9e59sl/scene.splinecode"></spline-viewer>
+</div>
+
+<p class="hero-sub">Mengembangkan bakat dan minat di bidang teknologi informasi untuk generasi masa depan yang inovatif dan kompeten.</p>
+<div class="scroll-indicator"><i class="fas fa-chevron-down"></i></div>
+</div>
+<div class="section">
+<h2 class="section-title">Sejarah IT Club</h2>
+<div class="glass-card"><p class="history-text"><strong>IT Club SMAN 1 Jasinga</strong> didirikan pada tahun 2018 oleh sekelompok siswa yang memiliki ketertarikan tinggi terhadap dunia teknologi informasi. Bermula dari sebuah komunitas kecil yang hanya beranggotakan 7 orang, kini IT Club telah berkembang menjadi salah satu ekskul teraktif di SMAN 1 Jasinga dengan lebih dari 50 anggota aktif.<br><br>Sejak berdiri, IT Club telah konsisten mengikuti berbagai kompetisi tingkat kecamatan, kabupaten, hingga provinsi di bidang <strong>programming, web development, graphic design, networking,</strong> dan <strong>jurnalistik digital</strong>. Pencapaian membanggakan telah diraih, termasuk juara dalam Lomba Kompetensi Siswa (LKS) dan berbagai hackathon pelajar.<br><br>IT Club juga aktif menyelenggarakan pelatihan internal, workshop teknologi, dan kegiatan pengabdian masyarakat berbasis digital literacy. Dengan semangat "<strong>Inovasi Tanpa Batas</strong>", IT Club terus berkomitmen mencetak generasi digital yang siap bersaing di era industri 4.0.</p></div>
+</div>
+<div class="section">
+<h2 class="section-title">Visi & Misi</h2>
+<div class="visi-misi-grid">
+<div class="glass-card">
+<h3 style="font-family:'Orbitron',sans-serif;font-size:1.1rem;color:var(--cyan);margin-bottom:1rem;"><i class="fas fa-eye"></i> Visi</h3>
+<p style="color:rgba(232,244,255,0.7);line-height:1.7;">Menjadi komunitas teknologi informasi pelajar terdepan yang mampu menghasilkan sumber daya manusia yang inovatif, kompeten, dan berkarakter dalam menghadapi tantangan era digital.</p>
+</div>
+<div class="glass-card">
+<h3 style="font-family:'Orbitron',sans-serif;font-size:1.1rem;color:var(--cyan);margin-bottom:1rem;"><i class="fas fa-bullseye"></i> Misi</h3>
+<ul style="color:rgba(232,244,255,0.7);line-height:2;padding-left:1.2rem;">
+<li>Meningkatkan kemampuan teknis anggota di bidang programming, design, dan networking</li>
+<li>Mengembangkan soft skills seperti kerja sama tim, kepemimpinan, dan komunikasi</li>
+<li>Mengikuti kompetisi tingkat kabupaten dan provinsi secara konsisten</li>
+<li>Menyelenggarakan pelatihan dan workshop teknologi untuk siswa lainnya</li>
+<li>Membangun budaya literasi digital di lingkungan sekolah dan masyarakat</li>
+<li>Menciptakan proyek-proyek inovatif yang bermanfaat bagi sekolah</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="section">
+<h2 class="section-title">Artikel Terbaru</h2>
+<div class="article-grid" id="homeArticles"></div>
+</div>
+</section>
+
+<!-- ACTIVITY PAGE -->
+<section id="page-activity" class="page">
+<div class="section" style="padding-top:2rem;">
+<h2 class="section-title">Kegiatan IT Club</h2>
+<div class="activity-photo-grid" id="activityPhotos"></div>
+</div>
+<div class="section">
+<h2 class="section-title">Tips, Trik & Info Teknologi</h2>
+<div class="activity-filter">
+<button class="filter-btn active" data-filter="all">Semua</button>
+<button class="filter-btn" data-filter="tips">Tips & Trik</button>
+<button class="filter-btn" data-filter="tech">Info Teknologi</button>
+<button class="filter-btn" data-filter="activity">Kegiatan</button>
+</div>
+<div class="article-grid" id="activityArticles"></div>
+</div>
+</section>
+
+<!-- MEMBER PAGE -->
+<section id="page-member" class="page">
+<div class="section" style="padding-top:2rem;">
+<h2 class="section-title">Anggota IT Club</h2>
+<div class="member-section">
+<div class="slider-container" id="memberSlider"></div>
+<div class="slider-nav">
+<button class="slider-btn" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+<div class="dots-container" id="dotsContainer">
+<div class="dots-track" id="dotsTrack"></div>
+<div class="dot-glow" id="dotGlow"></div>
+</div>
+<button class="slider-btn" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+</div>
+<div class="member-counter" id="memberCounter"></div>
+</div>
+</div>
+</section>
+
+<!-- CONTACT PAGE -->
+<section id="page-contact" class="page">
+<div class="section" style="padding-top:2rem;">
+<h2 class="section-title">Hubungi Kami</h2>
+<div class="contact-grid">
+<div class="glass-card">
+<h3 style="font-size:1.1rem;color:var(--cyan);margin-bottom:1.2rem;">Kirim Pesan</h3>
+<form class="contact-form" id="contactForm">
+<input type="text" placeholder="Nama Lengkap" required>
+<input type="email" placeholder="Email" required>
+<input type="text" placeholder="Subjek">
+<textarea placeholder="Tulis pesan anda..."></textarea>
+<button type="submit" class="btn-primary">Kirim Pesan <i class="fas fa-paper-plane"></i></button>
+</form>
+</div>
+<div class="glass-card">
+<h3 style="font-size:1.1rem;color:var(--cyan);margin-bottom:1.2rem;">Info Kontak</h3>
+<div class="contact-info-list">
+<div class="contact-info-item"><i class="fas fa-map-marker-alt"></i><div><span>Alamat</span><p>SMAN 1 Jasinga, Kabupaten Bogor, Jawa Barat</p></div></div>
+<div class="contact-info-item"><i class="fas fa-envelope"></i><div><span>Email</span><p><a href="mailto:smanjasitclub@gmail.com" style="color:var(--white);text-decoration:none;">smanjasitclub@gmail.com</a></p></div></div>
+<div class="contact-info-item"><i class="fab fa-instagram"></i><div><span>Instagram</span><p>@itclub.sman1jasinga</p></div></div>
+<div class="contact-info-item"><i class="fab fa-youtube"></i><div><span>YouTube</span><p>IT Club SMAN 1 Jasinga</p></div></div>
+<div class="contact-info-item"><i class="fas fa-phone"></i><div><span>Telepon</span><p>+62 812-3456-7890</p></div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<p>&copy; 2026 IT Club SMAN 1 Jasinga. All Rights Reserved.</p>
+<div class="admin-trigger" id="adminTrigger"><i class="fas fa-cog"></i></div>
+</footer>
+
+<!-- MUSIC PLAYER & AUDIO -->
+<!-- 
+  UPDATE: 
+  - autoplay added (will try to play automatically)
+  - loop attribute removed (plays only once)
+-->
+<audio id="bgMusic" autoplay>
+    <source src="fanji.mp3" type="audio/mpeg">
+    Browser Anda tidak mendukung elemen audio.
+</audio>
+<div class="music-control paused" id="musicControl" title="Play/Pause Music">
+    <div class="music-bars">
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+    </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="admin-overlay" id="adminOverlay">
+<div class="admin-login" id="adminLogin">
+<h2><i class="fas fa-shield-alt"></i> Admin Access</h2>
+<input type="password" id="adminPass" placeholder="Masukkan sandi..." autocomplete="off">
+<button class="btn-primary" id="adminLoginBtn" style="width:100%;">Masuk</button>
+<p style="margin-top:1rem;font-size:.75rem;color:rgba(232,244,255,0.3);">Sandi default: itclub2026</p>
+<button class="admin-btn" id="adminCancelBtn" style="margin-top:1rem;">Batal</button>
+</div>
+<div class="admin-panel-wrap" style="display:none;">
+<div class="admin-panel" id="adminPanel">
+<button class="admin-close" id="adminCloseBtn"><i class="fas fa-times"></i></button>
+<h2 style="font-family:'Orbitron',sans-serif;font-size:1.2rem;color:var(--blue-bright);margin-bottom:1rem;">Admin Panel</h2>
+<div class="admin-tabs">
+<button class="admin-tab active" data-tab="artikel-home">Artikel Home</button>
+<button class="admin-tab" data-tab="artikel-activity">Artikel Activity</button>
+<button class="admin-tab" data-tab="foto-kegiatan">Foto Kegiatan</button>
+<button class="admin-tab" data-tab="anggota">Anggota</button>
+</div>
+<!-- Tab: Artikel Home -->
+<div class="admin-tab-content active" id="tab-artikel-home">
+<button class="btn-primary" onclick="showForm('homeArticle')" style="margin-bottom:1rem;font-size:.85rem;padding:.5rem 1.2rem;"><i class="fas fa-plus"></i> Tambah Artikel</button>
+<div class="admin-list" id="listHomeArticles"></div>
+<div class="admin-form" id="form-homeArticle">
+<h3 id="formTitle-homeArticle">Tambah Artikel</h3>
+<input type="hidden" id="editId-homeArticle">
+<div class="form-group"><label>Judul</label><input type="text" id="fTitle-homeArticle"></div>
+<div class="form-group"><label>Kategori</label><select id="fCat-homeArticle"><option value="Umum">Umum</option><option value="Prestasi">Prestasi</option><option value="Pengumuman">Pengumuman</option></select></div>
+<div class="form-group"><label>Isi</label><textarea id="fContent-homeArticle"></textarea></div>
+<div class="form-group"><label>URL Gambar</label><input type="text" id="fImg-homeArticle" placeholder="https://picsum.photos/seed/xxx/600/400"></div>
+<div class="form-actions">
+<button class="btn-primary" onclick="saveHomeArticle()" style="font-size:.85rem;">Simpan</button>
+<button class="admin-btn" onclick="hideForm('homeArticle')">Batal</button>
+</div>
+</div>
+</div>
+<!-- Tab: Artikel Activity -->
+<div class="admin-tab-content" id="tab-artikel-activity">
+<button class="btn-primary" onclick="showForm('actArticle')" style="margin-bottom:1rem;font-size:.85rem;padding:.5rem 1.2rem;"><i class="fas fa-plus"></i> Tambah Artikel</button>
+<div class="admin-list" id="listActArticles"></div>
+<div class="admin-form" id="form-actArticle">
+<h3 id="formTitle-actArticle">Tambah Artikel</h3>
+<input type="hidden" id="editId-actArticle">
+<div class="form-group"><label>Judul</label><input type="text" id="fTitle-actArticle"></div>
+<div class="form-group"><label>Tipe</label><select id="fType-actArticle"><option value="tips">Tips & Trik</option><option value="tech">Info Teknologi</option><option value="activity">Kegiatan</option></select></div>
+<div class="form-group"><label>Isi</label><textarea id="fContent-actArticle"></textarea></div>
+<div class="form-group"><label>URL Gambar</label><input type="text" id="fImg-actArticle" placeholder="https://picsum.photos/seed/xxx/600/400"></div>
+<div class="form-actions">
+<button class="btn-primary" onclick="saveActArticle()" style="font-size:.85rem;">Simpan</button>
+<button class="admin-btn" onclick="hideForm('actArticle')">Batal</button>
+</div>
+</div>
+</div>
+<!-- Tab: Foto Kegiatan -->
+<div class="admin-tab-content" id="tab-foto-kegiatan">
+<button class="btn-primary" onclick="showForm('actPhoto')" style="margin-bottom:1rem;font-size:.85rem;padding:.5rem 1.2rem;"><i class="fas fa-plus"></i> Tambah Foto</button>
+<div class="admin-list" id="listActPhotos"></div>
+<div class="admin-form" id="form-actPhoto">
+<h3 id="formTitle-actPhoto">Tambah Foto</h3>
+<input type="hidden" id="editId-actPhoto">
+<div class="form-group"><label>Keterangan</label><input type="text" id="fCaption-actPhoto"></div>
+<div class="form-group"><label>URL Gambar / Upload</label><input type="text" id="fImgUrl-actPhoto" placeholder="https://picsum.photos/seed/xxx/800/500"><p style="font-size:.7rem;color:rgba(232,244,255,0.4);margin-top:.3rem;">atau upload file:</p><input type="file" id="fFile-actPhoto" accept="image/*" style="margin-top:.3rem;color:var(--white);"></div>
+<div class="form-actions">
+<button class="btn-primary" onclick="saveActPhoto()" style="font-size:.85rem;">Simpan</button>
+<button class="admin-btn" onclick="hideForm('actPhoto')">Batal</button>
+</div>
+</div>
+</div>
+<!-- Tab: Anggota -->
+<div class="admin-tab-content" id="tab-anggota">
+<button class="btn-primary" onclick="showForm('member')" style="margin-bottom:1rem;font-size:.85rem;padding:.5rem 1.2rem;"><i class="fas fa-plus"></i> Tambah Anggota</button>
+<div class="admin-list" id="listMembers"></div>
+<div class="admin-form" id="form-member">
+<h3 id="formTitle-member">Tambah Anggota</h3>
+<input type="hidden" id="editId-member">
+<div class="form-group"><label>Nama Lengkap</label><input type="text" id="fName-member"></div>
+<div class="form-group"><label>Kelas</label><select id="fClass-member"><option>XII RPL 1</option><option>XII RPL 2</option><option>XI RPL 1</option><option>XI RPL 2</option><option>X RPL 1</option><option>X RPL 2</option></select></div>
+<div class="form-group"><label>Jabatan</label><input type="text" id="fRole-member"></div>
+<div class="form-group"><label>NIS</label><input type="text" id="fNis-member"></div>
+<div class="form-group"><label>Tempat/Tgl Lahir</label><input type="text" id="fBirth-member" placeholder="Jasinga, 01 Jan 2007"></div>
+<div class="form-group"><label>Alamat</label><input type="text" id="fAddr-member"></div>
+<div class="form-group"><label>Bio Singkat</label><textarea id="fBio-member"></textarea></div>
+<div class="form-group"><label>URL Foto</label><input type="text" id="fPhoto-member" placeholder="https://picsum.photos/seed/xxx/200/260">
+<p style="font-size:.7rem;color:rgba(232,244,255,0.4);margin-top:.3rem;">atau upload file:</p>
+<input type="file" id="fFile-member" accept="image/*" style="margin-top:.3rem;color:var(--white);">
+</div>
+<div class="form-group"><label>Instagram</label><input type="text" id="fIg-member"></div>
+<div class="form-group"><label>Twitter/X</label><input type="text" id="fTw-member"></div>
+<div class="form-group"><label>GitHub</label><input type="text" id="fGh-member"></div>
+<div class="form-group"><label>Website</label><input type="text" id="fWeb-member"></div>
+<div class="form-group"><label>TikTok</label><input type="text" id="fTt-member"></div>
+<div class="form-group"><label>YouTube</label><input type="text" id="fYt-member"></div>
+<div class="form-group"><label>LinkedIn</label><input type="text" id="fLi-member"></div>
+<div class="form-actions">
+<button class="btn-primary" onclick="saveMember()" style="font-size:.85rem;">Simpan</button>
+<button class="admin-btn" onclick="hideForm('member')">Batal</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- IMAGE MODAL -->
+<div class="img-modal" id="imgModal"><img id="imgModalImg" src="" alt=""></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========== DATA GENERATOR ========== */
+const MEMBER_NAMES=[
+"Ahmad Fauzan Hakim","Siti Aisyah Putri","Budi Prasetyo","Dewi Lestari","Muhammad Rizki",
+"Nurul Hidayah","Fajar Sidiq","Rina Wulandari","Andi Saputra","Putri Amelia",
+"Dimas Prayoga","Fitri Handayani","Reza Mahendra","Laila Fitria","Yoga Pratama",
+"Anisa Rahma","Bayu Setiawan","Dina Marlina","Irfan Maulana","Sari Indah",
+"Aldi Ramadhan","Mega Safitri","Rizal Firmansyah","Nisa Aulia","Wahyu Hidayat",
+"Rina Puspita","Hendra Wijaya","Yuni Astuti","Teguh Prasetya","Maya Anggraeni",
+"Dani Setiawan","Lusi Hermawati","Arif Rahman","Winda Permatasari","Galih Prakoso",
+"Tiara Rahmawati","Doni Firmansyah","Ayu Lestari","Eko Prasetyo","Rani Safitri",
+"Fadli Akbar","Dwi Ratnasari","Ilham Maulana","Sinta Dewi","Kiki Pratama",
+"Novia Sari","Rendi Saputra","Yanti Wulandari","Zainal Abidin","Pipit Hermawati",
+"Gilang Ramadhan","Endah Kusumawati"
+];
+const CLASSES=["XII RPL 1","XII RPL 2","XI RPL 1","XI RPL 2","X RPL 1","X RPL 2"];
+const ROLES=["Ketua","Wakil Ketua","Sekretaris 1","Sekretaris 2","Bendahara 1","Bendahara 2",
+"Koordinator Programming","Koordinator Design","Koordinator Networking","Koordinator Jurnalistik",
+"Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota",
+"Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota",
+"Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota",
+"Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota",
+"Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota","Anggota"];
+const BIOS=[
+"Antusias dengan pemrograman web dan mobile development.","Tertarik pada dunia desain grafis dan UI/UX.","Fokus pada jaringan komputer dan keamanan siber.","Pecinta open source dan kontributor aktif.","Menguasai bahasa Python dan JavaScript.",
+"Hobi membuat video konten edukasi teknologi.","Ahli dalam penggunaan software desain Adobe.","Berminat pada bidang cloud computing.","Aktif dalam komunitas developer lokal.","Mendalami machine learning dan AI.",
+"Spesialis front-end development dengan React.","Pandai dalam pengelolaan database MySQL.","Fotografer dan videografer handal.","Mahir dalam pengoperasian Linux.","Peminat bidang cybersecurity dan ethical hacking.",
+"Kreatif dalam membuat desain ilustrasi digital.","Menguasai framework Laravel dan CodeIgniter.","Konsisten belajar teknologi baru setiap hari.","Fokus pada pengembangan aplikasi desktop.","Berbakat dalam copywriting dan content creation.",
+"Memiliki sertifikasi Cisco Networking.","Ahli dalam editing video menggunakan Premiere Pro.","Tertarik pada pengembangan game dengan Unity.","Aktif menulis blog teknologi.","Menguasai HTML, CSS, dan JavaScript secara mendalam.",
+"Berpengalaman dalam pengelolaan server.","Fokus pada mobile development dengan Flutter.","Memiliki kemampuan public speaking yang baik.","Peminat blockchain dan cryptocurrency.","Mahir dalam menggunakan Figma untuk desain UI.",
+"Kontributor di berbagai proyek open source.","Mendalami DevOps dan CI/CD pipeline.","Ahli dalam analisis data menggunakan Python.","Tertarik pada Internet of Things (IoT).","Aktif mengikuti kompetisi hackathon.",
+"Spesialis dalam optimasi SEO dan digital marketing.","Memiliki passion di bidang robotics.","Menguasai REST API dan GraphQL.","Konsisten membuat konten edukasi di YouTube.","Fokus pada progressive web apps.",
+"Ahli dalam penggunaan Git dan GitHub.","Berminat pada bidang augmented reality.","Memiliki kemampuan problem solving yang kuat.","Aktif sebagai mentor bagi anggota baru.","Mendalami teknologi cloud AWS.",
+"Spesialis dalam desain motion graphics.","Menguasai pemrograman C++ dan Java.","Kontributor aktif di forum Stack Overflow.","Berbakat dalam technical writing.","Fokus pada accessibility dalam web development.",
+"Peminat bidang data science dan big data.","Mahir dalam penggunaan Docker dan Kubernetes."
+];
+const ADDRS=["Jasinga","Jasinga","Kampung Baru","Jasinga","Curug","Jasinga","Cibitung","Jasinga","Pamoyanan","Jasinga","Jasinga","Babakan","Jasinga","Cigudeg","Jasinga","Jasinga","Sukajadi","Jasinga","Ciampea","Jasinga","Jasinga","Pareang","Jasinga","Tenjo","Jasinga","Jasinga","Cemplang","Jasinga","Kalong","Jasinga","Jasinga","Cibadak","Jasinga","Sindang Barang","Jasinga","Jasinga","Cipicung","Jasinga","Bantar Karet","Jasinga","Jasinga","Margajaya","Jasinga","Karyasari","Jasinga","Bago","Jasinga","Pasir Mulya","Jasinga","Jasinga","Mekar Jaya","Jasinga"];
+const BIRTH_PLACES=["Jasinga","Bogor","Jakarta","Sukabumi","Depok","Tangerang","Bekasi","Jasinga","Bogor","Jasinga","Bandung","Jasinga","Bogor","Jasinga","Cianjur","Jasinga","Bogor","Jasinga","Depok","Jasinga","Jasinga","Bogor","Jasinga","Sukabumi","Jasinga","Jasinga","Bogor","Jasinga","Jakarta","Jasinga","Jasinga","Bogor","Jasinga","Tangerang","Jasinga","Jasinga","Bogor","Jasinga","Bekasi","Jasinga","Jasinga","Bogor","Jasinga","Depok","Jasinga","Sukabumi","Jasinga","Jasinga","Bogor","Jasinga","Bogor","Jasinga"];
+
+function genMembers(){
+  return MEMBER_NAMES.map((n,i)=>{
+    const clean=n.toLowerCase().replace(/[^a-z\s]/g,'').replace(/\s+/g,'');
+    const cls=CLASSES[Math.floor(i/9)%CLASSES.length];
+    return{
+      id:'m'+i,name:n,class:cls,role:ROLES[i]||'Anggota',
+      nis:'20240'+String(i+1).padStart(3,'0'),
+      birth:BIRTH_PLACES[i]+', '+String(1+(i%28)).padStart(2,'0')+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][i%12]+' '+(2006+Math.floor(i/12)),
+      address:'Kec. Jasinga, Kab. Bogor, '+ADDRS[i],
+      bio:BIOS[i],
+      photo:'https://picsum.photos/seed/itc'+i+'/200/260',
+      ig:'@'+clean,tw:'@'+clean+'_id',gh:clean,web:clean+'.dev',
+      tt:'@'+clean+'_tt',yt:clean+' Channel',li:'in/'+clean
+    };
+  });
+}
+
+function genDefaultHomeArticles(){
+  return[
+    {id:'ha1',title:'Peluncuran Website Resmi IT Club 2024',cat:'Pengumuman',content:'IT Club SMAN 1 Jasinga resmi meluncurkan website komunitas yang dibangun sepenuhnya oleh anggota. Website ini menjadi wadah informasi dan portofolio kegiatan IT Club.',img:'https://picsum.photos/seed/itlaunch/600/400',date:'2024-10-15'},
+    {id:'ha2',title:'Juara 2 LKS Web Technology Tingkat Kabupaten',cat:'Prestasi',content:'Tim IT Club berhasil meraih juara 2 dalam Lomba Kompetensi Siswa bidang Web Technology tingkat Kabupaten Bogor 2024. Prestasi ini menjadi motivasi untuk terus berkarya.',img:'https://picsum.photos/seed/lks2024/600/400',date:'2024-09-20'},
+    {id:'ha3',title:'Pendaftaran Anggota Baru Tahun Ajaran 2024/2025',cat:'Pengumuman',content:'IT Club membuka pendaftaran anggota baru untuk kelas X dan XI. Pendaftaran dibuka mulai 1 Agustus hingga 31 Agustus 2024 melalui formulir online.',img:'https://picsum.photos/seed/daftar24/600/400',date:'2024-08-01'},
+    {id:'ha4',title:'Workshop Dasar Programming Bersama Alumni',cat:'Umum',content:'Alumni IT Club yang kini berkuliah di ITB mengadakan workshop dasar programming menggunakan Python. Acara diikuti oleh 40 peserta dari berbagai kelas.',img:'https://picsum.photos/seed/workshoppy/600/400',date:'2024-07-10'},
+    {id:'ha5',title:'IT Club Raih Predikat Ekskul Teraktif 2024',cat:'Prestasi',content:'Pada peringatan HUT RI ke-79, IT Club dinobatkan sebagai ekskul teraktif di SMAN 1 Jasinga berdasarkan jumlah kegiatan dan prestasi selama tahun 2024.',img:'https://picsum.photos/seed/teraktif/600/400',date:'2024-08-17'},
+    {id:'ha6',title:'Kolaborasi dengan IT Club SMAN 2 Dramaga',cat:'Umum',content:'IT Club menjalin kerja sama dengan IT Club SMAN 2 Dramaga untuk saling berbagi pengetahuan dan mengadakan kegiatan bersama di bidang teknologi.',img:'https://picsum.photos/seed/kolaborasi/600/400',date:'2024-06-25'}
+  ];
+}
+
+function genDefaultActArticles(){
+  return[
+    {id:'aa1',title:'5 Tips Efektif Belajar Coding untuk Pemula',type:'tips',content:'Belajar coding tidak harus sulit. Berikut 5 tips yang bisa membantu pemula: 1) Mulai dari bahasa yang mudah seperti Python atau JavaScript. 2) Konsistensi lebih penting daripada intensitas. 3) Buat proyek kecil-kecilan. 4) Bergabung dengan komunitas. 5) Jangan takut pada error.',img:'https://picsum.photos/seed/tipscoding/600/400',date:'2024-10-10'},
+    {id:'aa2',title:'Tren Teknologi AI di Tahun 2024',type:'tech',content:'Artificial Intelligence terus berkembang pesat di tahun 2024. Dari generatif AI seperti ChatGPT hingga autonomous vehicles, teknologi AI semakin terintegrasi dalam kehidupan sehari-hari. Berikut rangkuman tren AI terkini.',img:'https://picsum.photos/seed/ai2024/600/400',date:'2024-10-05'},
+    {id:'aa3',title:'Kegiatan Hackathon Internal IT Club',type:'activity',content:'IT Club mengadakan hackathon internal dengan tema "Solusi Digital untuk Sekolah". Sebanyak 8 tim berkompetisi membuat aplikasi web dalam waktu 24 jam. Tim "CodeBreakers" keluar sebagai pemenang.',img:'https://picsum.photos/seed/hackathon/600/400',date:'2024-09-15'},
+    {id:'aa4',title:'Cara Mengamankan Akun Media Sosial',type:'tips',content:'Keamanan akun media sosial sangat penting di era digital. Gunakan password yang kuat, aktifkan 2FA, jangan klik link mencurigakan, periksa aplikasi pihak ketiga yang terhubung, dan selalu update aplikasi.',img:'https://picsum.photos/seed/securesosmed/600/400',date:'2024-09-01'},
+    {id:'aa5',title:'Mengenal Cloud Computing untuk Pelajar',type:'tech',content:'Cloud computing memungkinkan kita menyimpan data dan menjalankan aplikasi melalui internet. Untuk pelajar, platform seperti GitHub Pages, Vercel, dan Netlify bisa digunakan secara gratis untuk hosting website.',img:'https://picsum.photos/seed/cloudcomp/600/400',date:'2024-08-20'},
+    {id:'aa6',title:'Pelatihan Desain Grafis dengan Canva dan Figma',type:'activity',content:'IT Club menyelenggarakan pelatihan desain grafis selama 3 hari. Materi mencakup dasar desain, penggunaan Canva untuk konten sosial media, dan Figma untuk desain UI/UX.',img:'https://picsum.photos/seed/desaintrain/600/400',date:'2024-08-05'},
+    {id:'aa7',title:'Perbedaan Front-End dan Back-End Developer',type:'tech',content:'Front-end developer fokus pada tampilan dan interaksi pengguna (HTML, CSS, JavaScript), sedangkan back-end developer mengelola server dan database (PHP, Python, Node.js). Keduanya sama penting dalam pengembangan web.',img:'https://picsum.photos/seed/frontend/600/400',date:'2024-07-25'},
+    {id:'aa8',title:'Keyboard Shortcut yang Wajib Diketahui Programmer',type:'tips',content:'Mengenal keyboard shortcut bisa meningkatkan produktivitas coding. Beberapa shortcut penting: Ctrl+C/V (copy-paste), Ctrl+Z (undo), Ctrl+Shift+P (command palette di VS Code), Alt+Up/Down (pindah baris), dan Ctrl+D (select next occurrence).',img:'https://picsum.photos/seed/shortcut/600/400',date:'2024-07-10'}
+  ];
+}
+
+function genDefaultPhotos(){
+  return[
+    {id:'p1',caption:'Hackathon Internal IT Club 2024',img:'https://picsum.photos/seed/hackev/800/500'},
+    {id:'p2',caption:'Workshop Python bersama Alumni ITB',img:'https://picsum.photos/seed/wspython/800/500'},
+    {id:'p3',caption:'Pelatihan Desain Grafis 3 Hari',img:'https://picsum.photos/seed/wskdesain/800/500'},
+    {id:'p4',caption:'Persiapan LKS Web Technology',img:'https://picsum.photos/seed/preplks/800/500'},
+    {id:'p5',caption:'Upacara Penghargaan Ekskul Teraktif',img:'https://picsum.photos/seed/upacara/800/500'},
+    {id:'p6',caption:'Kunjungan ke Lab Komputer SMAN 2 Dramaga',img:'https://picsum.photos/seed/kunjungan/800/500'},
+    {id:'p7',caption:'Sesi Mentoring Anggota Baru',img:'https://picsum.photos/seed/mentoring/800/500'},
+    {id:'p8',caption:'Rapat Koordinasi Pengurus IT Club',img:'https://picsum.photos/seed/rapat/800/500'},
+    {id:'p9',caption:'Demo Project Akhir Tahun',img:'https://picsum.photos/seed/demoproject/800/500'}
+  ];
+}
+
+/* ========== STORAGE ========== */
+function loadData(key,def){try{const d=localStorage.getItem('itclub_'+key);return d?JSON.parse(d):def;}catch(e){return def;}}
+function saveData(key,data){try{localStorage.setItem('itclub_'+key,JSON.stringify(data));}catch(e){}}
+let homeArticles=loadData('homeArticles',genDefaultHomeArticles());
+let actArticles=loadData('actArticles',genDefaultActArticles());
+let actPhotos=loadData('actPhotos',genDefaultPhotos());
+let members=loadData('members',genMembers());
+
+/* ========== NETWORK BACKGROUND ========== */
+const canvas=document.getElementById('networkCanvas');
+const ctx=canvas.getContext('2d');
+let particles=[];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
+class Particle{
+  constructor(){this.reset();}
+  reset(){this.x=Math.random()*canvas.width;this.y=Math.random()*canvas.height;this.vx=(Math.random()-.5)*.4;this.vy=(Math.random()-.5)*.4;this.r=Math.random()*1.5+.5;this.alpha=Math.random()*.5+.2;}
+  update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>canvas.width)this.vx*=-1;if(this.y<0||this.y>canvas.height)this.vy*=-1;}
+  draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle='rgba(0,168,232,'+this.alpha+')';ctx.fill();}
+}
+const pCount=Math.min(80,Math.floor(window.innerWidth/15));
+for(let i=0;i<pCount;i++)particles.push(new Particle());
+function drawNetwork(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let i=0;i<particles.length;i++){
+    particles[i].update();particles[i].draw();
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<150){
+        ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.strokeStyle='rgba(0,168,232,'+(1-dist/150)*.15+')';ctx.lineWidth=.5;ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawNetwork);
+}
+drawNetwork();
+
+/* ========== TYPING ANIMATION ========== */
+const line1Text='IT CLUB';
+const line2Text='SMAN 1 JASINGA';
+let c1=0,c2=0,phase=1;
+const tl1=document.getElementById('typingLine1');
+const tl2=document.getElementById('typingLine2');
+const cur1=document.getElementById('cursor1');
+function typeAnim(){
+  if(phase===1){
+    if(c1<=line1Text.length){tl1.textContent=line1Text.slice(0,c1);c1++;setTimeout(typeAnim,100);}
+    else{phase=2;setTimeout(typeAnim,300);}
+  }else if(phase===2){
+    if(c2<=line2Text.length){tl2.textContent=line2Text.slice(0,c2);c2++;setTimeout(typeAnim,60);}
+    else{phase=3;cur1.style.display='none';tl1.classList.add('neon-glow');setTimeout(typeAnim,100);}
+  }else if(phase===3){
+    tl2.classList.add('neon-glow');phase=4;
+  }
+}
+setTimeout(typeAnim,500);
+
+/* ========== NAVIGATION ========== */
+const navLinks=document.querySelectorAll('.nav-links a');
+const pages=document.querySelectorAll('.page');
+const hamburger=document.getElementById('hamburger');
+const navLinksEl=document.getElementById('navLinks');
+navLinks.forEach(link=>{
+  link.addEventListener('click',e=>{
+    e.preventDefault();
+    const pg=link.dataset.page;
+    navLinks.forEach(l=>l.classList.remove('active'));
+    link.classList.add('active');
+    pages.forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+pg).classList.add('active');
+    navLinksEl.classList.remove('open');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+hamburger.addEventListener('click',()=>navLinksEl.classList.toggle('open'));
+window.addEventListener('scroll',()=>{document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50);});
+
+/* ========== RENDER HOME ARTICLES ========== */
+function renderHomeArticles(){
+  const c=document.getElementById('homeArticles');
+  c.innerHTML=homeArticles.map(a=>`
+    <div class="article-card" onclick="showImgModal('${a.img}')">
+      <img src="${a.img}" alt="${a.title}" loading="lazy">
+      <div class="content">
+        <span class="tag">${a.cat}</span>
+        <h3>${a.title}</h3>
+        <p>${a.content}</p>
+        <span style="font-size:.75rem;color:rgba(232,244,255,0.3);margin-top:.5rem;display:block;">${a.date||''}</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ========== RENDER ACTIVITY ========== */
+function renderActivityPhotos(){
+  const c=document.getElementById('activityPhotos');
+  c.innerHTML=actPhotos.map(p=>`
+    <div class="photo-card" onclick="showImgModal('${p.img}')">
+      <img src="${p.img}" alt="${p.caption}" loading="lazy">
+      <div class="overlay"><p>${p.caption}</p></div>
+    </div>`).join('');
+}
+let actFilter='all';
+function renderActArticles(){
+  const filtered=actFilter==='all'?actArticles:actArticles.filter(a=>a.type===actFilter);
+  const c=document.getElementById('activityArticles');
+  c.innerHTML=filtered.map(a=>`
+    <div class="article-card" onclick="showImgModal('${a.img}')">
+      <img src="${a.img}" alt="${a.title}" loading="lazy">
+      <div class="content">
+        <span class="tag">${a.type==='tips'?'Tips & Trik':a.type==='tech'?'Info Teknologi':'Kegiatan'}</span>
+        <h3>${a.title}</h3>
+        <p>${a.content}</p>
+        <span style="font-size:.75rem;color:rgba(232,244,255,0.3);margin-top:.5rem;display:block;">${a.date||''}</span>
+      </div>
+    </div>`).join('');
+}
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    actFilter=btn.dataset.filter;
+    renderActArticles();
+  });
+});
+
+/* ========== MEMBER SLIDER ========== */
+let currentSlide=0;
+let touchStartX=0;
+function renderDots(){
+  const track=document.getElementById('dotsTrack');
+  const total=members.length;
+  const visibleDots=11;
+  track.innerHTML='';
+  for(let i=0;i<total;i++){
+    const d=document.createElement('div');
+    d.className='dot'+(i===currentSlide?' active':'');
+    d.addEventListener('click',()=>goToSlide(i));
+    track.appendChild(d);
+  }
+  updateDotsPosition();
+}
+function updateDotsPosition(){
+  const track=document.getElementById('dotsTrack');
+  const glow=document.getElementById('dotGlow');
+  const dots=track.querySelectorAll('.dot');
+  const visibleDots=11;
+  const halfW=Math.floor(visibleDots/2);
+  let start=Math.max(0,currentSlide-halfW);
+  let end=Math.min(members.length,start+visibleDots);
+  start=Math.max(0,end-visibleDots);
+  const dotW=12;
+  const offset=-(start*dotW);
+  track.style.transform='translateX('+offset+'px)';
+  dots.forEach((d,i)=>{d.classList.toggle('active',i===currentSlide);});
+  const containerW=document.getElementById('dotsContainer').offsetWidth;
+  const glowX=containerW/2-12;
+  glow.style.left=glowX+'px';
+  document.getElementById('memberCounter').textContent=(currentSlide+1)+' / '+members.length;
+}
+function renderMemberSlider(){
+  const container=document.getElementById('memberSlider');
+  const offsets=[-2,-1,0,1,2];
+  container.innerHTML='';
+  offsets.forEach(off=>{
+    const idx=((currentSlide+off)%members.length+members.length)%members.length;
+    const m=members[idx];
+    const s=off===0?1:off===1||off===-1?.85:.7;
+    const tx=off*280;
+    const o=off===0?1:off===1||off===-1?.6:.3;
+    const z=off===0?5:off===1||off===-1?3:1;
+    const pe=off===0?'auto':'none';
+    const delay=Math.abs(off)*80;
+    const card=document.createElement('div');
+    card.className='member-card-slide';
+    card.style.setProperty('--s',s);card.style.setProperty('--tx',tx+'px');
+    card.style.setProperty('--o',o);card.style.setProperty('--z',z);card.style.setProperty('--pe',pe);
+    card.style.transitionDelay=delay+'ms';
+    card.innerHTML=`
+      <div class="ktp-card">
+        <div class="ktp-header">IT CLUB SMAN 1 JASINGA - KARTU ANGGOTA</div>
+        <div class="ktp-photo"><img src="${m.photo}" alt="${m.name}" onerror="this.src='https://picsum.photos/seed/fallback${idx}/200/260'"></div>
+        <div class="ktp-info">
+          <div class="ktp-field"><span class="label">Nama</span><span class="value name-val">${m.name}</span></div>
+          <div class="ktp-field"><span class="label">NIS</span><span class="value">${m.nis}</span></div>
+          <div class="ktp-field"><span class="label">Kelas</span><span class="value">${m.class}</span></div>
+          <div class="ktp-field"><span class="label">Jabatan</span><span class="value">${m.role}</span></div>
+          <div class="ktp-field"><span class="label">TTL</span><span class="value">${m.birth}</span></div>
+          <div class="ktp-field"><span class="label">Alamat</span><span class="value" style="font-size:.7rem;">${m.address}</span></div>
+          <div class="ktp-field"><span class="label">Bio</span><span class="value" style="font-size:.7rem;line-height:1.3;">${m.bio}</span></div>
+        </div>
+        <div class="ktp-socials">
+          <a href="#" title="Instagram"><i class="fab fa-instagram"></i> ${m.ig}</a>
+          <a href="#" title="Twitter/X"><i class="fab fa-x-twitter"></i> ${m.tw}</a>
+          <a href="#" title="GitHub"><i class="fab fa-github"></i> ${m.gh}</a>
+          <a href="#" title="Website"><i class="fas fa-globe"></i> ${m.web}</a>
+          <a href="#" title="TikTok"><i class="fab fa-tiktok"></i> ${m.tt}</a>
+          <a href="#" title="YouTube"><i class="fab fa-youtube"></i> ${m.yt}</a>
+          <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i> ${m.li}</a>
+        </div>
+      </div>`;
+    container.appendChild(card);
+  });
+  updateDotsPosition();
+}
+function goToSlide(idx){
+  currentSlide=((idx%members.length)+members.length)%members.length;
+  renderMemberSlider();
+}
+document.getElementById('prevBtn').addEventListener('click',()=>goToSlide(currentSlide-1));
+document.getElementById('nextBtn').addEventListener('click',()=>goToSlide(currentSlide+1));
+/* Touch/swipe */
+const sliderEl=document.getElementById('memberSlider');
+sliderEl.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX;},{passive:true});
+sliderEl.addEventListener('touchend',e=>{
+  const diff=touchStartX-e.changedTouches[0].clientX;
+  if(Math.abs(diff)>40){diff>0?goToSlide(currentSlide+1):goToSlide(currentSlide-1);}
+},{passive:true});
+/* Keyboard */
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('page-member').classList.contains('active'))return;
+  if(e.key==='ArrowLeft')goToSlide(currentSlide-1);
+  if(e.key==='ArrowRight')goToSlide(currentSlide+1);
+});
+
+/* ========== IMAGE MODAL ========== */
+function showImgModal(src){
+  const m=document.getElementById('imgModal');
+  document.getElementById('imgModalImg').src=src;
+  m.classList.add('show');
+}
+document.getElementById('imgModal').addEventListener('click',function(){this.classList.remove('show');});
+
+/* ========== CONTACT FORM ========== */
+document.getElementById('contactForm').addEventListener('submit',e=>{
+  e.preventDefault();showToast('Pesan berhasil dikirim!');e.target.reset();
+});
+
+/* ========== TOAST ========== */
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ========== ADMIN PANEL ========== */
+/* UPDATE PASSWORD */
+const ADMIN_PASS='itclub2026';
+
+const adminOverlay=document.getElementById('adminOverlay');
+const adminLogin=document.getElementById('adminLogin');
+const adminPanelWrap=document.querySelector('.admin-panel-wrap');
+const adminPanel=document.getElementById('adminPanel');
+
+document.getElementById('adminTrigger').addEventListener('click',()=>{adminOverlay.classList.add('show');adminLogin.style.display='block';adminPanelWrap.style.display='none';});
+document.getElementById('adminCancelBtn').addEventListener('click',closeAdmin);
+document.getElementById('adminCloseBtn').addEventListener('click',closeAdmin);
+adminOverlay.addEventListener('click',e=>{if(e.target===adminOverlay)closeAdmin();});
+function closeAdmin(){adminOverlay.classList.remove('show');}
+
+document.getElementById('adminLoginBtn').addEventListener('click',()=>{
+  if(document.getElementById('adminPass').value===ADMIN_PASS){
+    adminLogin.style.display='none';adminPanelWrap.style.display='block';adminPanel.classList.add('show');
+    renderAdminLists();
+  }else{showToast('Sandi salah!');}
+});
+document.getElementById('adminPass').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('adminLoginBtn').click();});
+
+/* Admin tabs */
+document.querySelectorAll('.admin-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.admin-tab-content').forEach(c=>c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-'+tab.dataset.tab).classList.add('active');
+  });
+});
+
+function showForm(name){document.getElementById('form-'+name).classList.add('show');document.getElementById('formTitle-'+name).textContent='Tambah Data';}
+function hideForm(name){document.getElementById('form-'+name).classList.remove('show');}
+
+/* === HOME ARTICLES ADMIN === */
+function renderAdminLists(){
+  /* Home Articles */
+  document.getElementById('listHomeArticles').innerHTML=homeArticles.map(a=>`
+    <div class="admin-list-item"><div class="info"><h4>${a.title}</h4><p>${a.cat} - ${a.date||''}</p></div>
+    <div class="actions"><button class="admin-btn" onclick="editHomeArticle('${a.id}')"><i class="fas fa-edit"></i></button>
+    <button class="admin-btn danger" onclick="deleteHomeArticle('${a.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
+  /* Act Articles */
+  document.getElementById('listActArticles').innerHTML=actArticles.map(a=>`
+    <div class="admin-list-item"><div class="info"><h4>${a.title}</h4><p>${a.type} - ${a.date||''}</p></div>
+    <div class="actions"><button class="admin-btn" onclick="editActArticle('${a.id}')"><i class="fas fa-edit"></i></button>
+    <button class="admin-btn danger" onclick="deleteActArticle('${a.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
+  /* Act Photos */
+  document.getElementById('listActPhotos').innerHTML=actPhotos.map(p=>`
+    <div class="admin-list-item"><div class="info"><h4>${p.caption}</h4><p><img src="${p.img}" style="height:40px;border-radius:4px;margin-top:4px;" onerror="this.style.display='none'"></p></div>
+    <div class="actions"><button class="admin-btn" onclick="editActPhoto('${p.id}')"><i class="fas fa-edit"></i></button>
+    <button class="admin-btn danger" onclick="deleteActPhoto('${p.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('');
+  /* Members */
+  document.getElementById('listMembers').innerHTML=members.slice(0,30).map(m=>`
+    <div class="admin-list-item"><div class="info"><h4>${m.name}</h4><p>${m.class} - ${m.role}</p></div>
+    <div class="actions"><button class="admin-btn" onclick="editMember('${m.id}')"><i class="fas fa-edit"></i></button>
+    <button class="admin-btn danger" onclick="deleteMember('${m.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('')+(members.length>30?'<p style="font-size:.75rem;color:rgba(232,244,255,0.3);padding:.5rem;">Menampilkan 30 dari '+members.length+' anggota</p>':'');
+}
+
+/* Home Article CRUD */
+window.editHomeArticle=function(id){
+  const a=homeArticles.find(x=>x.id===id);if(!a)return;
+  document.getElementById('editId-homeArticle').value=id;
+  document.getElementById('fTitle-homeArticle').value=a.title;
+  document.getElementById('fCat-homeArticle').value=a.cat;
+  document.getElementById('fContent-homeArticle').value=a.content;
+  document.getElementById('fImg-homeArticle').value=a.img;
+  document.getElementById('formTitle-homeArticle').textContent='Edit Artikel';
+  document.getElementById('form-homeArticle').classList.add('show');
+};
+window.deleteHomeArticle=function(id){
+  homeArticles=homeArticles.filter(x=>x.id!==id);saveData('homeArticles',homeArticles);renderAdminLists();renderHomeArticles();showToast('Artikel dihapus');
+};
+window.saveHomeArticle=function(){
+  const eid=document.getElementById('editId-homeArticle').value;
+  const obj={id:eid||'ha'+Date.now(),title:document.getElementById('fTitle-homeArticle').value,cat:document.getElementById('fCat-homeArticle').value,content:document.getElementById('fContent-homeArticle').value,img:document.getElementById('fImg-homeArticle').value,date:new Date().toISOString().split('T')[0]};
+  if(!obj.title){showToast('Judul wajib diisi');return;}
+  if(eid){const idx=homeArticles.findIndex(x=>x.id===eid);if(idx>-1)homeArticles[idx]=obj;}
+  else{homeArticles.unshift(obj);}
+  saveData('homeArticles',homeArticles);renderAdminLists();renderHomeArticles();hideForm('homeArticle');
+  document.getElementById('editId-homeArticle').value='';
+  ['fTitle-homeArticle','fContent-homeArticle','fImg-homeArticle'].forEach(x=>document.getElementById(x).value='');
+  showToast(eid?'Artikel diperbarui':'Artikel ditambahkan');
+};
+
+/* Act Article CRUD */
+window.editActArticle=function(id){
+  const a=actArticles.find(x=>x.id===id);if(!a)return;
+  document.getElementById('editId-actArticle').value=id;
+  document.getElementById('fTitle-actArticle').value=a.title;
+  document.getElementById('fType-actArticle').value=a.type;
+  document.getElementById('fContent-actArticle').value=a.content;
+  document.getElementById('fImg-actArticle').value=a.img;
+  document.getElementById('formTitle-actArticle').textContent='Edit Artikel';
+  document.getElementById('form-actArticle').classList.add('show');
+};
+window.deleteActArticle=function(id){
+  actArticles=actArticles.filter(x=>x.id!==id);saveData('actArticles',actArticles);renderAdminLists();renderActArticles();showToast('Artikel dihapus');
+};
+window.saveActArticle=function(){
+  const eid=document.getElementById('editId-actArticle').value;
+  const obj={id:eid||'aa'+Date.now(),title:document.getElementById('fTitle-actArticle').value,type:document.getElementById('fType-actArticle').value,content:document.getElementById('fContent-actArticle').value,img:document.getElementById('fImg-actArticle').value,date:new Date().toISOString().split('T')[0]};
+  if(!obj.title){showToast('Judul wajib diisi');return;}
+  if(eid){const idx=actArticles.findIndex(x=>x.id===eid);if(idx>-1)actArticles[idx]=obj;}
+  else{actArticles.unshift(obj);}
+  saveData('actArticles',actArticles);renderAdminLists();renderActArticles();hideForm('actArticle');
+  document.getElementById('editId-actArticle').value='';
+  ['fTitle-actArticle','fContent-actArticle','fImg-actArticle'].forEach(x=>document.getElementById(x).value='');
+  showToast(eid?'Artikel diperbarui':'Artikel ditambahkan');
+};
+
+/* Act Photo CRUD */
+window.editActPhoto=function(id){
+  const p=actPhotos.find(x=>x.id===id);if(!p)return;
+  document.getElementById('editId-actPhoto').value=id;
+  document.getElementById('fCaption-actPhoto').value=p.caption;
+  document.getElementById('fImgUrl-actPhoto').value=p.img;
+  document.getElementById('formTitle-actPhoto').textContent='Edit Foto';
+  document.getElementById('form-actPhoto').classList.add('show');
+};
+window.deleteActPhoto=function(id){
+  actPhotos=actPhotos.filter(x=>x.id!==id);saveData('actPhotos',actPhotos);renderAdminLists();renderActivityPhotos();showToast('Foto dihapus');
+};
+window.saveActPhoto=function(){
+  const eid=document.getElementById('editId-actPhoto').value;
+  const fileInput=document.getElementById('fFile-actPhoto');
+  const imgUrl=document.getElementById('fImgUrl-actPhoto').value;
+  if(fileInput.files.length>0){
+    const reader=new FileReader();
+    reader.onload=function(e){
+      finishSavePhoto(eid,{id:eid||'p'+Date.now(),caption:document.getElementById('fCaption-actPhoto').value,img:e.target.result});
+    };reader.readAsDataURL(fileInput.files[0]);
+  }else{
+    finishSavePhoto(eid,{id:eid||'p'+Date.now(),caption:document.getElementById('fCaption-actPhoto').value,img:imgUrl});
+  }
+};
+function finishSavePhoto(eid,obj){
+  if(!obj.caption&&!obj.img){showToast('Isi keterangan atau URL gambar');return;}
+  if(!obj.img)obj.img='https://picsum.photos/seed/new'+Date.now()+'/800/500';
+  if(eid){const idx=actPhotos.findIndex(x=>x.id===eid);if(idx>-1)actPhotos[idx]=obj;}
+  else{actPhotos.unshift(obj);}
+  saveData('actPhotos',actPhotos);renderAdminLists();renderActivityPhotos();hideForm('actPhoto');
+  document.getElementById('editId-actPhoto').value='';
+  document.getElementById('fCaption-actPhoto').value='';
+  document.getElementById('fImgUrl-actPhoto').value='';
+  document.getElementById('fFile-actPhoto').value='';
+  showToast(eid?'Foto diperbarui':'Foto ditambahkan');
+}
+
+/* Member CRUD */
+window.editMember=function(id){
+  const m=members.find(x=>x.id===id);if(!m)return;
+  document.getElementById('editId-member').value=id;
+  document.getElementById('fName-member').value=m.name;
+  document.getElementById('fClass-member').value=m.class;
+  document.getElementById('fRole-member').value=m.role;
+  document.getElementById('fNis-member').value=m.nis;
+  document.getElementById('fBirth-member').value=m.birth;
+  document.getElementById('fAddr-member').value=m.address;
+  document.getElementById('fBio-member').value=m.bio;
+  document.getElementById('fPhoto-member').value=m.photo;
+  document.getElementById('fIg-member').value=m.ig;
+  document.getElementById('fTw-member').value=m.tw;
+  document.getElementById('fGh-member').value=m.gh;
+  document.getElementById('fWeb-member').value=m.web;
+  document.getElementById('fTt-member').value=m.tt;
+  document.getElementById('fYt-member').value=m.yt;
+  document.getElementById('fLi-member').value=m.li;
+  document.getElementById('formTitle-member').textContent='Edit Anggota';
+  document.getElementById('form-member').classList.add('show');
+};
+window.deleteMember=function(id){
+  members=members.filter(x=>x.id!==id);saveData('members',members);renderAdminLists();renderDots();renderMemberSlider();showToast('Anggota dihapus');
+};
+
+window.saveMember=function(){
+  const eid=document.getElementById('editId-member').value;
+  const fileInput=document.getElementById('fFile-member');
+  const imgUrl=document.getElementById('fPhoto-member').value;
+  
+  const obj={
+    id:eid||'m'+Date.now(),
+    name:document.getElementById('fName-member').value,
+    class:document.getElementById('fClass-member').value,
+    role:document.getElementById('fRole-member').value,
+    nis:document.getElementById('fNis-member').value,
+    birth:document.getElementById('fBirth-member').value,
+    address:document.getElementById('fAddr-member').value,
+    bio:document.getElementById('fBio-member').value,
+    photo:imgUrl, // Default to URL
+    ig:document.getElementById('fIg-member').value,
+    tw:document.getElementById('fTw-member').value,
+    gh:document.getElementById('fGh-member').value,
+    web:document.getElementById('fWeb-member').value,
+    tt:document.getElementById('fTt-member').value,
+    yt:document.getElementById('fYt-member').value,
+    li:document.getElementById('fLi-member').value
+  };
+
+  if(!obj.name){showToast('Nama wajib diisi');return;}
+
+  // Check if file is uploaded
+  if(fileInput.files.length > 0){
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      obj.photo = e.target.result; // Use Base64 from file
+      finishMemberSave(eid, obj);
+    };
+    reader.readAsDataURL(fileInput.files[0]);
+  } else {
+    // No file uploaded, use URL (or placeholder if empty)
+    if(!obj.photo) obj.photo='https://picsum.photos/seed/newm'+Date.now()+'/200/260';
+    finishMemberSave(eid, obj);
+  }
+};
+
+function finishMemberSave(eid, obj){
+  if(eid){const idx=members.findIndex(x=>x.id===eid);if(idx>-1)members[idx]=obj;}
+  else{members.push(obj);}
+  saveData('members',members);renderAdminLists();renderDots();renderMemberSlider();hideForm('member');
+  
+  // Reset Form
+  document.getElementById('editId-member').value='';
+  ['fName-member','fRole-member','fNis-member','fBirth-member','fAddr-member','fBio-member','fPhoto-member','fIg-member','fTw-member','fGh-member','fWeb-member','fTt-member','fYt-member','fLi-member','fFile-member'].forEach(x=>document.getElementById(x).value='');
+  showToast(eid?'Anggota diperbarui':'Anggota ditambahkan');
+}
+
+/* ========== MUSIC CONTROL UPDATED ========== */
+const bgMusic = document.getElementById('bgMusic');
+const musicControl = document.getElementById('musicControl');
+let isPlaying = false;
+
+// Fungsi untuk mengatur status tampilan tombol musik
+function setMusicState(playing) {
+    isPlaying = playing;
+    if (playing) {
+        musicControl.classList.remove('paused');
+        musicControl.title = "Pause Music";
+    } else {
+        musicControl.classList.add('paused');
+        musicControl.title = "Play Music";
+    }
+}
+
+// Coba Autoplay saat halaman dimuat
+window.addEventListener('load', () => {
+    bgMusic.play().then(() => {
+        // Berhasil autoplay
+        setMusicState(true);
+    }).catch(error => {
+        // Browser memblokir autoplay (kebijakan browser umum)
+        console.log("Autoplay dicegah oleh browser. Menunggu interaksi pengguna.");
+        setMusicState(false);
+    });
+});
+
+// Ketika musik berakhir (karena loop=false), hentikan animasi
+bgMusic.addEventListener('ended', () => {
+    setMusicState(false);
+});
+
+// Kontrol manual (Play/Pause)
+musicControl.addEventListener('click', () => {
+    if (isPlaying) {
+        bgMusic.pause();
+    } else {
+        bgMusic.play();
+    }
+    setMusicState(!isPlaying);
+});
+
+/* ========== INIT ========== */
+renderHomeArticles();
+renderActivityPhotos();
+renderActArticles();
+renderDots();
+renderMemberSlider();
+
+/* Prefers reduced motion */
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  canvas.style.display='none';
+  document.querySelectorAll('.neon-glow').forEach(el=>el.style.animation='none');
+}
+</script>
+</body>
+</html>
